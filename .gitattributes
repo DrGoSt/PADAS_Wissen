@@ -1,0 +1,13 @@
+# Standard: ALLES wird mit age (post-quantum) verschlüsselt, außer der Liste darunter.
+# Reihenfolge wichtig: spätere Zeilen gewinnen.
+* filter=agepq -text -diff
+
+# --- Bleibt unverschlüsselt (Klartext im Repo) ---
+.gitattributes !filter !text !diff
+.gitignore !filter !text !diff
+README.md !filter !text !diff
+setup.sh !filter !diff text eol=lf
+tools/** !filter !text !diff
+tools/*.sh !filter !diff text eol=lf
+.github/** !filter !text !diff
+.age-recipients !filter !diff text eol=lf

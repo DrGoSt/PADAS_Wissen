@@ -1,0 +1,17 @@
+name: Verschlüsselung prüfen
+
+# Meldet, wenn eine Datei, die verschlüsselt sein soll, im Klartext im Repo liegt.
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sind alle geschützten Dateien mit age verschlüsselt?
+        run: bash tools/verify-encrypted.sh head
