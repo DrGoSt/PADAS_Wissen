@@ -1,8 +1,8 @@
 ## Was ändert sich?
-<!-- Kurz beschreiben -->
+<!-- Kurz beschreiben, Kennung des Auftrags nennen -->
 
 ## Checkliste
 - [ ] Keine Secrets, Schlüssel, Tokens oder Kundendaten enthalten
-- [ ] `INDEX.md` aktualisiert (falls Struktur/Projekte betroffen)
-- [ ] `zuletzt_geprüft` / Front-Matter gepflegt
-- [ ] Dateinamen und Commit-Text ohne sensible Details
+- [ ] `STAND.md` aktualisiert (falls Auftrag, Abnahme oder Fokus betroffen)
+- [ ] `bash tools/verify-encrypted.sh staged` meldet `OK`
+- [ ] `build_graph.py` und `check.py` ohne Fehler

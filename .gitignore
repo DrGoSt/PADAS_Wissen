@@ -1,13 +1,5 @@
 .DS_Store
 Thumbs.db
-*.swp
-.idea/
-.vscode/
-# Schlüsseldateien nie committen
-*.key
-git-crypt-key*
-*.gpg
-.env
 __pycache__/
 *.pyc
 .cache/

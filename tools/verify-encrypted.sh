@@ -3,6 +3,7 @@
 #   bash tools/verify-encrypted.sh head     prüft den letzten Commit (HEAD)
 #   bash tools/verify-encrypted.sh staged   prüft das, was gerade committet werden soll (Pre-Commit-Hook)
 # Exit-Code 1, wenn eine Klartext-Datei gefunden wird.
+# Pfade werden NUL-getrennt gelesen: Leerzeichen und Umlaute in Dateinamen sind kein Problem.
 set -u
 MODE="${1:-head}"
 MAGIC="age-encryption.org/v1"
@@ -10,14 +11,17 @@ bad=0
 n=0
 
 if [ "$MODE" = "staged" ]; then
-  LIST="$(git ls-files -s)"
+  git ls-files -s -z > /tmp/.verify-list.$$
 else
   git rev-parse --verify -q HEAD >/dev/null || { echo "Noch kein Commit vorhanden."; exit 0; }
-  LIST="$(git ls-tree -r HEAD)"
+  git ls-tree -r -z HEAD > /tmp/.verify-list.$$
 fi
+trap 'rm -f /tmp/.verify-list.$$' EXIT
 
-while IFS=$'\t' read -r meta path; do
-  [ -n "${path:-}" ] || continue
+while IFS= read -r -d '' rec; do
+  meta="${rec%%$'\t'*}"
+  path="${rec#*$'\t'}"
+  [ -n "$path" ] || continue
   if [ "$MODE" = "staged" ]; then
     sha="$(echo "$meta" | awk '{print $2}')"    # ls-files -s: Modus Objekt Stufe
   else
@@ -30,12 +34,12 @@ while IFS=$'\t' read -r meta path; do
     echo "FEHLER: nicht verschlüsselt: $path"
     bad=$((bad+1))
   fi
-done <<< "$LIST"
+done < /tmp/.verify-list.$$
 
 if [ "$bad" -gt 0 ]; then
   echo ""
   echo "$bad Datei(en) liegen im Klartext. NICHT pushen. Ursache meist: Filter nicht eingerichtet."
-  echo "Abhilfe: bash setup.sh join <Schluesseldatei>   (danach Datei neu hinzufügen: git add --renormalize .)"
+  echo "Abhilfe: bash setup.sh join <Schluesseldatei>   (danach: git add --renormalize .)"
   exit 1
 fi
 echo "OK: $n Datei(en) sind mit age verschlüsselt."

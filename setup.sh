@@ -33,6 +33,10 @@ public_key_of() {  # öffentlicher Schlüssel (erste Zeile) aus einer Schlüssel
   age-keygen -y "$1" 2>/dev/null | head -n1
 }
 
+has_recipient() {  # steht der öffentliche Schlüssel in .age-recipients? (CRLF-sicher)
+  [ -f .age-recipients ] && tr -d '\r' < .age-recipients | grep -qxF "$1"
+}
+
 check_identity() {
   local id="$1" pub
   [ -f "$id" ] || die "Schlüsseldatei nicht gefunden: $id"
@@ -91,7 +95,7 @@ case "$CMD" in
     id="$(norm_path "$2")"
     pub="$(check_identity "$id")"
     touch .age-recipients
-    grep -qxF "$pub" .age-recipients || echo "$pub" >> .age-recipients
+    has_recipient "$pub" || echo "$pub" >> .age-recipients
     configure "$id"
     info "Fertig. Dein öffentlicher Schlüssel steht in .age-recipients."
     info "Nächste Schritte:"
@@ -106,7 +110,7 @@ case "$CMD" in
     id="$(norm_path "$2")"
     pub="$(check_identity "$id")"
     [ -f .age-recipients ] || die ".age-recipients fehlt. Erst auschecken: git checkout HEAD -- .age-recipients .gitattributes tools setup.sh"
-    if ! grep -qxF "$pub" .age-recipients; then
+    if ! has_recipient "$pub"; then
       echo "HINWEIS: Dein öffentlicher Schlüssel ist (noch) kein Empfänger in diesem Repo." >&2
       echo "  Die Dateien bleiben gesperrt. Schicke deinen öffentlichen Schlüssel an den Owner:" >&2
       echo "  $pub" >&2
@@ -138,7 +142,7 @@ case "$CMD" in
     need_age
     pub="${2:-}"
     case "$pub" in age1pq1*) ;; *) die "Aufruf: bash setup.sh add-recipient age1pq1... (öffentlicher PQ-Schlüssel)";; esac
-    grep -qxF "$pub" .age-recipients 2>/dev/null && die "Dieser Schlüssel ist schon Empfänger."
+    has_recipient "$pub" && die "Dieser Schlüssel ist schon Empfänger."
     echo "$pub" >> .age-recipients
     rm -rf "$(git rev-parse --absolute-git-dir)/agepq-cache"
     git add .age-recipients
@@ -153,7 +157,7 @@ case "$CMD" in
     if [ -n "$id" ] && [ -f "$id" ]; then
       pub="$(public_key_of "$id")"
       case "$pub" in age1pq1*) echo "            post-quantum: ja";; "") echo "            kein age-Schlüssel";; *) echo "            post-quantum: NEIN (klassisch)";; esac
-      if [ -f .age-recipients ] && grep -qxF "$pub" .age-recipients; then echo "            Empfänger in diesem Repo: ja"; else echo "            Empfänger in diesem Repo: NEIN"; fi
+      if has_recipient "$pub"; then echo "            Empfänger in diesem Repo: ja"; else echo "            Empfänger in diesem Repo: NEIN"; fi
     fi
     echo "Empfänger:  $( [ -f .age-recipients ] && grep -c . .age-recipients || echo 0 ) in .age-recipients"
     echo "Filter:     $(git config --local filter.agepq.clean >/dev/null 2>&1 && echo eingerichtet || echo 'NICHT eingerichtet')"

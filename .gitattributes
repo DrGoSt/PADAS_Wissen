@@ -5,6 +5,8 @@
 # --- Bleibt unverschlüsselt (Klartext im Repo) ---
 .gitattributes !filter !text !diff
 .gitignore !filter !text !diff
+.gitkeep !filter !text !diff
+**/.gitkeep !filter !text !diff
 README.md !filter !text !diff
 setup.sh !filter !diff text eol=lf
 tools/** !filter !text !diff
